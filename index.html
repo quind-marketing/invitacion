@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Invitación: FIFA WORLD CUP by QUIND - Árbitro</title>
+  
+  <!-- Fuentes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS por CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'quind-dark': '#001928',
+            'quind-blue': '#0085FF',
+            'quind-yellow': '#FFB81C',
+            'quind-white': '#FFFFFF',
+          },
+          fontFamily: {
+            outfit: ['Outfit', 'sans-serif'],
+            poppins: ['Poppins', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Estilos base y ocultamiento de scrollbar */
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: #001928;
+      color: #FFFFFF;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden; /* Evita scroll en el body, se maneja por vista */
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* SISTEMA DE VISTAS */
+    .view-container {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #cover-view {
+      z-index: 10;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.95);
+    }
+    #cover-view.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+    #cover-view.exit {
+      opacity: 0;
+      transform: scale(1.1);
+      filter: blur(10px);
+      pointer-events: none;
+    }
+
+    #details-view {
+      z-index: 20;
+      overflow-y: auto;
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #details-view.active {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ANIMACIONES DE PORTADA (COVER) */
+    .anim-logo, .anim-cup-bg, .anim-cup-main, .anim-scroll { opacity: 0; }
+    
+    #cover-view.active .anim-logo {
+      animation: slideDownSpring 1.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    #cover-view.active .anim-cup-bg {
+      animation: scaleInCirc 2.5s cubic-bezier(0, 0.55, 0.45, 1) forwards;
+    }
+    #cover-view.active .anim-cup-main {
+      animation: slideUpSpring 2.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s forwards;
+    }
+    #cover-view.active .anim-cup-glow {
+      animation: glowPulse 6s ease-in-out infinite 0.5s;
+    }
+    #cover-view.active .anim-scroll {
+      animation: fadeIn 1.5s ease-in-out 1.5s forwards;
+    }
+    .bounce-y {
+      animation: bounceY 1.5s ease-in-out infinite;
+    }
+
+    /* ANIMACIONES DE DETALLES (DETAILS) */
+    .anim-header { opacity: 0; }
+    #details-view.active .anim-header {
+      animation: dropInSpring 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.4s forwards,
+                 swing3D 6s ease-in-out infinite 1.4s;
+      transform-origin: top center;
+    }
+    
+    .float-y {
+      animation: floatY 4s ease-in-out infinite;
+    }
+
+    /* Tipo máquina de escribir (se animan las clases .type-char) */
+    .type-char {
+      opacity: 0;
+      display: inline-block;
+      /* La animación se inyecta por JS */
+    }
+    .anim-type-in {
+      animation: charFadeIn 0.1s forwards;
+    }
+
+    .anim-fade-up { opacity: 0; transform: translateY(10px); }
+    #details-view.active .anim-fade-up {
+      animation: fadeUp 0.6s ease-out forwards;
+    }
+
+    .anim-card { opacity: 0; transform: scale(0.95); }
+    #details-view.active .anim-card {
+      animation: popInCard 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 5.5s forwards,
+                 floatCard 4s ease-in-out infinite 6.0s;
+    }
+
+    .anim-btn { opacity: 0; transform: scale(0.8); }
+    #details-view.active .anim-btn {
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 6.0s forwards;
+    }
+
+    /* Keyframes */
+    @keyframes slideDownSpring {
+      0% { transform: translateY(-80px) scale(0.6); opacity: 0; filter: brightness(3); }
+      100% { transform: translateY(0) scale(1); opacity: 1; filter: brightness(1); }
+    }
+    @keyframes scaleInCirc {
+      0% { transform: scale(0.2); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes slideUpSpring {
+      0% { transform: translateY(150px) scale(0.5); opacity: 0; filter: brightness(3); }
+      100% { transform: translateY(0) scale(1); opacity: 1; filter: brightness(1); }
+    }
+    @keyframes glowPulse {
+      0% { opacity: 0; }
+      25% { opacity: 0.8; }
+      50% { opacity: 0.2; }
+      75% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes bounceY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes dropInSpring {
+      0% { transform: translateY(-60px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes swing3D {
+      0%, 100% { transform: perspective(1000px) rotateY(-15deg); filter: drop-shadow(0 0 0px rgba(255,184,28,0)); }
+      50% { transform: perspective(1000px) rotateY(15deg); filter: drop-shadow(0 0 10px rgba(255,184,28,0.4)); }
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes charFadeIn {
+      to { opacity: 1; }
+    }
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popInCard {
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes popIn {
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes shineSlide {
+      0% { left: -150%; }
+      100% { left: 250%; }
+    }
+    .shine-anim {
+      animation: shineSlide 4.5s linear infinite 1s;
+    }
+  </style>
+</head>
+<body class="selection:bg-quind-blue selection:text-white">
+
+  <!-- ==================== VIEW: COVER ==================== -->
+  <div id="cover-view" class="view-container flex flex-col items-center justify-center cursor-pointer active" onclick="openDetails()">
+    
+    <!-- Background -->
+    <div class="absolute inset-0 z-0 bg-quind-dark" style="background-image: url('https://d25ltszcjeom5i.cloudfront.net/194231/bdsrmbtiqx/1_1.jpg'); background-size: cover; background-position: center;"></div>
+    
+    <div class="w-full max-w-md h-full relative flex flex-col items-center justify-between py-10 px-6 z-10 overflow-hidden">
+      
+      <!-- Logo Superior -->
+      <div class="w-full flex flex-col items-center z-20 px-2">
+        <img src="https://app.clientify.com/resources/files/download-url/3468710/" alt="FIFA WORLD CUP by QUIND" class="anim-logo w-[75%] max-w-[280px] sm:max-w-[340px] md:max-w-[400px] h-auto object-contain drop-shadow-xl" onerror="this.style.display='none'">
+      </div>
+
+      <!-- Copa Central -->
+      <div class="relative flex-1 flex items-center justify-center w-full min-h-0 z-20 py-2 mb-6">
+        <div class="relative flex items-center justify-center w-[85%] sm:w-full h-full max-h-[50vh] max-w-[300px] sm:max-w-[380px] md:max-w-[460px]">
+          <!-- Fondo Copa -->
+          <img src="https://d25ltszcjeom5i.cloudfront.net/194231/pzbeijtgni/4.png" class="anim-cup-bg absolute inset-0 w-full h-full object-contain z-10 scale-[1.05]" alt="" onerror="this.style.display='none'">
+          <!-- Copa Frontal -->
+          <img src="https://d25ltszcjeom5i.cloudfront.net/194231/rwnchuguhq/5.png" class="anim-cup-main absolute inset-0 w-full h-full object-contain z-20 drop-shadow-2xl scale-[1.1]" alt="" onerror="this.style.display='none'">
+          <!-- Brillo Copa -->
+          <img src="https://d25ltszcjeom5i.cloudfront.net/194231/rwnchuguhq/5.png" class="anim-cup-glow absolute inset-0 w-full h-full object-contain z-30 mix-blend-color-dodge pointer-events-none scale-[1.1] opacity-0" alt="" onerror="this.style.display='none'">
+        </div>
+      </div>
+
+      <!-- Indicador de Click -->
+      <div class="anim-scroll flex flex-col items-center gap-2 z-20 shrink-0 pb-4 mt-auto">
+        <div class="text-quind-yellow text-[15px] font-poppins font-bold tracking-widest uppercase animate-pulse drop-shadow-md">
+          Click para abrir
+        </div>
+        <div class="bounce-y">
+          <!-- ChevronDown Lucide SVG -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-quind-yellow"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW: DETAILS ==================== -->
+  <div id="details-view" class="view-container flex flex-col items-center justify-start py-10 px-4 sm:px-6" style="background-image: url('https://d25ltszcjeom5i.cloudfront.net/194231/aulkfogwnh/8.png'); background-size: cover; background-position: center;">
+    
+    <!-- Encabezado / Botón Volver -->
+    <div class="absolute top-0 left-0 right-0 w-full flex flex-col items-center cursor-pointer z-50 pt-8" onclick="closeDetails()" title="Toca para volver">
+      <img src="https://d25ltszcjeom5i.cloudfront.net/194231/whcfuxiper/Recurso_18.png" alt="Volver" class="anim-header w-[45%] max-w-[140px] sm:max-w-[180px] md:max-w-[220px] object-contain" onerror="this.style.display='none'">
+    </div>
+
+    <div class="max-w-md w-full flex flex-col items-center mt-20 sm:mt-24 md:mt-28">
+      
+      <!-- Título con efecto máquina de escribir -->
+      <div class="text-center mb-6 sm:mb-8 w-full flex flex-col items-center float-y">
+        <h2 class="flex flex-col items-center leading-[1.1] tracking-tight w-full px-2 overflow-visible">
+          <span id="title-guest" class="inline-block text-white mb-1 text-[1.15rem] min-[380px]:text-[1.3rem] sm:text-[1.7rem] md:text-[2rem] font-black leading-tight drop-shadow-md text-center">
+            <!-- JS inyecta texto -->
+          </span>
+          <span id="title-combo" class="inline-block text-quind-yellow whitespace-nowrap mt-1 sm:mt-2 text-[0.85rem] min-[380px]:text-[0.95rem] sm:text-[1.3rem] md:text-[1.5rem] font-black tracking-tight leading-tight relative z-10 px-2 py-1 drop-shadow-md text-center">
+            <!-- JS inyecta texto -->
+          </span>
+        </h2>
+      </div>
+
+      <!-- Texto del cuerpo con aparición progresiva -->
+      <div id="body-text" class="text-center text-[14px] sm:text-[15px] md:text-[17px] font-poppins font-normal text-white mb-8 sm:mb-10 w-full max-w-[300px] sm:max-w-[340px] md:max-w-[400px] mx-auto leading-relaxed px-2 sm:px-0">
+        <p>
+          <span class="anim-fade-up" style="animation-delay: 2.5s">Mientras los equipos dejan el alma en la cancha,</span>
+          <strong class="font-bold text-quind-yellow anim-fade-up" style="animation-delay: 3s">tú serás quien mantenga el juego en equilibrio.</strong>
+        </p>
+        <p class="mt-4 sm:mt-5">
+          <span class="anim-fade-up" style="animation-delay: 3.5s">Prepárate para hacer sonar el silbato, imponer el respeto y vivir la pasión del torneo</span>
+          <strong class="font-bold anim-fade-up" style="animation-delay: 4s">desde el centro de la acción.</strong>
+        </p>
+      </div>
+
+      <!-- Tarjeta de Información (Glassmorphism) -->
+      <div class="anim-card w-full relative rounded-[20px] bg-white/[0.04] backdrop-blur-[12px] shadow-[0_8px_32px_0_rgba(0,0,0,0.5)] bg-gradient-to-br from-white/10 to-transparent overflow-hidden">
+        
+        <!-- Resplandor lateral animado -->
+        <div class="shine-anim absolute top-0 bottom-0 w-[100%] bg-gradient-to-r from-transparent via-white/10 to-transparent -skew-x-[30deg] z-0"></div>
+
+        <div class="w-full flex justify-between items-stretch pt-6 pb-6 sm:pt-7 sm:pb-7 relative z-10 px-1 sm:px-2 text-left">
+          <div class="w-full grid grid-cols-2 gap-2 sm:gap-3 px-2 sm:px-4">
+            
+            <!-- Lugar -->
+            <div class="col-span-2 flex items-center gap-3 sm:gap-4 bg-white/5 rounded-[12px] sm:rounded-[14px] p-2.5 sm:p-3 border border-white/10 hover:bg-white/10 transition-colors">
+              <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-quind-yellow/10 flex items-center justify-center shrink-0">
+                <!-- MapPin Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-quind-yellow sm:w-[20px] sm:h-[20px]"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+              <div class="flex-1">
+                <h3 class="text-quind-yellow font-bold text-[10px] sm:text-[11px] uppercase tracking-widest leading-none mb-1">Lugar</h3>
+                <p class="text-white text-[12px] sm:text-[13px] md:text-[14px] leading-tight">
+                  <strong class="font-bold">Cr 48 N° 61 sur 231 | Canchas Modo fútbol</strong>
+                </p>
+              </div>
+            </div>
+
+            <!-- Fecha -->
+            <div class="col-span-1 flex items-center gap-2 sm:gap-3 bg-white/5 rounded-[12px] sm:rounded-[14px] p-2.5 sm:p-3 border border-white/10 hover:bg-white/10 transition-colors">
+              <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-quind-yellow/10 flex items-center justify-center shrink-0">
+                <!-- CalendarDays Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-quind-yellow sm:w-[20px] sm:h-[20px]"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
+              </div>
+              <div>
+                <h3 class="text-quind-yellow font-bold text-[10px] sm:text-[11px] uppercase tracking-widest leading-none mb-1">Fecha</h3>
+                <p class="text-white text-[12px] sm:text-[13px] md:text-[14px] leading-tight">
+                  <strong class="font-bold">Sábado 6 de junio</strong>
+                </p>
+              </div>
+            </div>
+
+            <!-- Hora -->
+            <div class="col-span-1 flex items-center gap-2 sm:gap-3 bg-white/5 rounded-[12px] sm:rounded-[14px] p-2.5 sm:p-3 border border-white/10 hover:bg-white/10 transition-colors">
+              <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-quind-yellow/10 flex items-center justify-center shrink-0">
+                <!-- Clock Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-quind-yellow sm:w-[20px] sm:h-[20px]"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              </div>
+              <div>
+                <h3 class="text-quind-yellow font-bold text-[10px] sm:text-[11px] uppercase tracking-widest leading-none mb-1">Hora</h3>
+                <p class="text-white text-[12px] sm:text-[13px] md:text-[14px] leading-tight">
+                  <strong class="font-bold">9:30 a.m.</strong>
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SCRIPT LOGICA Y ANIMACIONES -->
+  <script>
+    // Variables de temporización (ajustadas para CSS)
+    const typingSpeed = 0.04; // Segundos (Ligeramente más rápido para que el texto largo no tome tanto tiempo)
+    const startDelay = 0.4; // Segundos
+
+    function setupTypingEffect() {
+      const titleGuest = document.getElementById('title-guest');
+      const titleCombo = document.getElementById('title-combo');
+      
+      const guestText = "HA LLEGADO EL MOMENTO";
+      const comboText = "de demostrar quién manda en la cancha.";
+      
+      titleGuest.innerHTML = '';
+      titleCombo.innerHTML = '';
+
+      // Generar span para cada letra del nombre
+      let currentDelay = startDelay;
+      for (let i = 0; i < guestText.length; i++) {
+        let char = guestText[i] === ' ' ? '&nbsp;' : guestText[i];
+        let span = `<span class="type-char" style="animation-delay: ${currentDelay}s">${char}</span>`;
+        titleGuest.innerHTML += span;
+        currentDelay += typingSpeed;
+      }
+
+      // Generar span para cada letra del combo
+      for (let i = 0; i < comboText.length; i++) {
+        if (comboText[i] === '\n') {
+          titleCombo.innerHTML += '<br>';
+        } else {
+          let char = comboText[i] === ' ' ? '&nbsp;' : comboText[i];
+          let span = `<span class="type-char" style="animation-delay: ${currentDelay}s">${char}</span>`;
+          titleCombo.innerHTML += span;
+          currentDelay += typingSpeed;
+        }
+      }
+    }
+
+    function openDetails() {
+      const cover = document.getElementById('cover-view');
+      const details = document.getElementById('details-view');
+      
+      // Transición Cover salida
+      cover.classList.remove('active');
+      cover.classList.add('exit');
+      
+      // Preparar animaciones de Details
+      // Forzamos el reinicio de las animaciones agregando la clase nuevamente
+      details.classList.remove('active');
+      void details.offsetWidth; // Trigger reflow para reiniciar CSS animations
+      details.classList.add('active');
+
+      // Agregar las clases que gatillan la animación de tipeo
+      document.querySelectorAll('.type-char').forEach(el => {
+        el.classList.remove('anim-type-in');
+        void el.offsetWidth;
+        el.classList.add('anim-type-in');
+      });
+      
+      // Reiniciar las animaciones de los textos del cuerpo
+      document.querySelectorAll('.anim-fade-up').forEach(el => {
+        el.style.animationName = 'none';
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            el.style.animationName = '';
+          }, 0);
+        });
+      });
+    }
+
+    function closeDetails() {
+      const cover = document.getElementById('cover-view');
+      const details = document.getElementById('details-view');
+      
+      // Ocultar details
+      details.classList.remove('active');
+      
+      // Mostrar y reiniciar animaciones de Cover
+      cover.classList.remove('exit');
+      cover.classList.remove('active');
+      void cover.offsetWidth; // Trigger reflow
+      cover.classList.add('active');
+    }
+
+    // Iniciar
+    document.addEventListener("DOMContentLoaded", () => {
+      setupTypingEffect();
+    });
+  </script>
+</body>
+</html>
